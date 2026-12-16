@@ -1074,3 +1074,61 @@ body.focus-mode .question-card .choice[aria-pressed="true"] b {
     width:100%;
   }
 }
+
+/* JHSEE shared hub navigation bar */
+nav.jhsee-hub-bar {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:40px;
+  padding:5px 14px;
+  background:var(--jh-hub-bg,#1d3557);
+  color:var(--jh-hub-text,#ffffff);
+  border-bottom:2px solid var(--jh-hub-border,#0f1c30);
+  white-space:nowrap;
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  font-family:Inter,"Noto Sans TC",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+nav.jhsee-hub-bar::-webkit-scrollbar { display:none; }
+nav.jhsee-hub-bar a {
+  display:inline-flex;
+  flex-direction:row;
+  align-items:center;
+  flex-shrink:0;
+  min-height:30px;
+  padding:4px 10px;
+  border-radius:999px;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--jh-hub-text,#ffffff);
+  font-size:13px;
+  font-weight:700;
+  line-height:1.2;
+  text-decoration:none;
+  transition:background-color .15s ease,border-color .15s ease;
+}
+nav.jhsee-hub-bar a.jhsee-hub-home {
+  margin-right:auto;
+  background:rgba(255,255,255,.1);
+  border-color:rgba(255,255,255,.24);
+}
+nav.jhsee-hub-bar a:hover {
+  background:rgba(255,255,255,.16);
+  color:var(--jh-hub-text,#ffffff);
+}
+nav.jhsee-hub-bar a[aria-current="page"] {
+  background:var(--jh-hub-accent,#f2b134);
+  color:var(--jh-hub-accent-ink,#1b1f2a);
+  border-color:var(--jh-hub-accent,#f2b134);
+  font-weight:800;
+}
+nav.jhsee-hub-bar a:focus-visible {
+  outline:2px solid var(--jh-hub-accent,#f2b134);
+  outline-offset:-2px;
+}
+@media print {
+  nav.jhsee-hub-bar { display:none !important; }
+}

@@ -28,4 +28,10 @@
   --jh-space-5: 20px;
   --jh-space-6: 24px;
   --jh-space-8: 32px;
+
+  --jh-hub-bg: #1d3557;
+  --jh-hub-border: #0f1c30;
+  --jh-hub-text: #ffffff;
+  --jh-hub-accent: #f2b134;
+  --jh-hub-accent-ink: #1b1f2a;
 }
