@@ -1081,6 +1081,7 @@ nav.jhsee-hub-bar {
   align-items:center;
   gap:8px;
   min-height:40px;
+  margin:0;
   padding:5px 14px;
   background:var(--jh-hub-bg,#1d3557);
   color:var(--jh-hub-text,#ffffff);
