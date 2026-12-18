@@ -27,6 +27,14 @@ import { buildMockWarRoom, buildMockAdjustedDiagnostic, normalizeMockExamRecord,
 import { buildPlacementModel } from './core/admission-placement.js';
 import { renderAdmissionPlacement } from './ui/admission-view.js';
 import { renderStudyNotes } from './ui/notes-view.js';
+import {
+  buildPrintPaper,
+  normalizePrintCount,
+  normalizePrintSubject,
+  renderAnswerSheetHtml,
+  renderExamSheetHtml
+} from './core/print-paper.js';
+import { renderPrintBuilder } from './ui/print-view.js';
 import { createRouter } from './router.js';
 import { isFocusMode } from './ui/focus-mode.js';
 import { renderAppShell } from './ui/app-shell.js';
@@ -48,6 +56,70 @@ let questionMap = new Map();
 let toastTimer;
 let aiRemediationInFlight = false;
 let notesSearchQuery = '';
+const printState = {
+  subject: 'all',
+  count: 10,
+  seq: 0,
+  paper: null,
+  previewMode: 'exam',
+  lastPrintedKind: 'exam'
+};
+
+function ensurePrintPaper(force = false, { excludePrevious = false } = {}) {
+  if (!force && printState.paper && printState.paper.subject === printState.subject && printState.paper.requestedCount === printState.count) {
+    return printState.paper;
+  }
+  const excludeQuestionIds = excludePrevious && printState.paper?.questions
+    ? printState.paper.questions.map((q) => q.id)
+    : [];
+  printState.seq += 1;
+  printState.paper = buildPrintPaper(bank?.all?.() ?? [], {
+    subject: printState.subject,
+    count: printState.count,
+    date: taipeiDate(),
+    seq: printState.seq,
+    excludeQuestionIds
+  });
+  return printState.paper;
+}
+
+function syncPrintSheetRoot(kind = 'exam') {
+  const paper = ensurePrintPaper(false);
+  let root = document.getElementById('print-sheet-root');
+  if (!root) {
+    root = document.createElement('div');
+    root.id = 'print-sheet-root';
+    root.className = 'print-sheet-root';
+    root.setAttribute('aria-hidden', 'true');
+    document.body.append(root);
+  }
+  root.innerHTML = kind === 'answer' ? renderAnswerSheetHtml(paper) : renderExamSheetHtml(paper);
+  return root;
+}
+
+function clearPrintSheetRoot() {
+  document.body.classList.remove('has-print-sheet', 'is-printing-sheet');
+  document.getElementById('print-sheet-root')?.remove();
+}
+
+function triggerPrintSheet(kind = 'exam') {
+  const paper = ensurePrintPaper(false);
+  if (!paper?.count) {
+    showToast('目前沒有可列印的題目，請調整條件。');
+    return;
+  }
+  const safeKind = kind === 'answer' ? 'answer' : 'exam';
+  printState.lastPrintedKind = safeKind;
+  syncPrintSheetRoot(safeKind);
+  document.body.classList.add('has-print-sheet', 'is-printing-sheet');
+  const cleanup = () => {
+    document.body.classList.remove('is-printing-sheet');
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup, { once: true });
+  window.print();
+  setTimeout(cleanup, 1500);
+}
 
 const currentDiagnostic=()=>buildMockAdjustedDiagnostic(PERSONAL_DIAGNOSTIC,state.mockExamRecords??[]);
 const currentMockWarRoom=()=>buildMockWarRoom(state.mockExamRecords??[],PERSONAL_DIAGNOSTIC.subjectWeights);
@@ -247,6 +319,12 @@ function renderRoute(scroll = true) {
     }
     syncOfficialAudio();
     syncEnglishVoiceOptions();
+    if (match.route === '#/print') {
+      syncPrintSheetRoot(printState.lastPrintedKind);
+      document.body.classList.add('has-print-sheet');
+    } else {
+      clearPrintSheetRoot();
+    }
     if (scroll === true) window.scrollTo({ top: 0, behavior: 'instant' });
     if (match.route === '#/exam-check') app.querySelector('h1')?.focus({ preventScroll: true });
     const mockDate=app.querySelector('#mock-date');if(mockDate&&!mockDate.value)mockDate.value=taipeiDate();
@@ -371,6 +449,13 @@ function routes() {
     },
     '#/notes': () => renderStudyNotes({ activeNoteId: 'overview', searchQuery: notesSearchQuery }),
     '#/notes/:noteId': ({ noteId }) => renderStudyNotes({ activeNoteId: noteId, searchQuery: notesSearchQuery }),
+    '#/print': () => renderPrintBuilder({
+      subject: printState.subject,
+      count: printState.count,
+      paper: ensurePrintPaper(false),
+      totalBankCount: bank?.all?.().length ?? 0,
+      previewMode: printState.previewMode
+    }),
     '#/paper/:paperId': ({paperId}) => renderPaperSetup(OFFICIAL_PAPERS.find(p=>p.id===paperId)),
     '#/exam-results': () => renderReport(state.lastExamResult),
     '#/exam-results/:reportId': ({reportId}) => renderReport(state.examReports.find(r=>r.sessionId===reportId))
@@ -1132,6 +1217,39 @@ app.addEventListener('click', async (event) => {
   if (action === 'clear-notes-search') {
     notesSearchQuery='';
     renderRoute(false);
+  }
+  if (action === 'print-set-subject') {
+    printState.subject = normalizePrintSubject(control.dataset.subject);
+    ensurePrintPaper(true);
+    renderRoute(false);
+    return;
+  }
+  if (action === 'print-set-count') {
+    printState.count = normalizePrintCount(control.dataset.count);
+    ensurePrintPaper(true);
+    renderRoute(false);
+    return;
+  }
+  if (action === 'print-reshuffle') {
+    const paper = ensurePrintPaper(true, { excludePrevious: true });
+    renderRoute(false);
+    showToast(`已換一組（排除上一組），共 ${paper.count} 題（卷號 ${paper.paperCode}）。`);
+    return;
+  }
+  if (action === 'print-preview-mode') {
+    printState.previewMode = control.dataset.mode === 'answer' ? 'answer' : 'exam';
+    renderRoute(false);
+    const details = app.querySelector('.print-preview-disclosure');
+    if (details) details.open = true;
+    return;
+  }
+  if (action === 'print-exam-sheet') {
+    triggerPrintSheet('exam');
+    return;
+  }
+  if (action === 'print-answer-sheet') {
+    triggerPrintSheet('answer');
+    return;
   }
   if (action === 'start-official-repair') {
     startOfficialRepair(control.dataset.subject);

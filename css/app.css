@@ -1133,3 +1133,403 @@ nav.jhsee-hub-bar a:focus-visible {
 @media print {
   nav.jhsee-hub-bar { display:none !important; }
 }
+
+/* ==========================================================================
+   Dual A4 Printable Practice Sheet Builder & Print Styles
+   ========================================================================== */
+.print-entry-card {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:14px 16px;
+  margin:14px 0;
+  text-decoration:none;
+  color:inherit;
+  min-height:56px;
+}
+.print-entry-card > span {
+  font-size:1.5rem;
+  line-height:1;
+  flex-shrink:0;
+}
+.print-entry-card > div {
+  flex:1;
+  min-width:0;
+}
+.print-entry-card strong {
+  display:block;
+  font-size:1rem;
+  color:var(--jh-ink, #0f172a);
+}
+.print-entry-card small {
+  display:block;
+  font-size:.86rem;
+  color:var(--jh-muted, #475569);
+  margin-top:2px;
+}
+.print-entry-card > b {
+  font-size:1.1rem;
+  color:var(--jh-brand, #0f766e);
+}
+
+.print-builder-card {
+  padding:20px;
+  display:grid;
+  gap:18px;
+}
+.print-builder-intro {
+  margin:0;
+  line-height:1.6;
+  color:var(--jh-muted, #334155);
+}
+.print-control-group {
+  display:grid;
+  gap:8px;
+}
+.print-control-label {
+  font-size:.9rem;
+  font-weight:700;
+  color:var(--jh-ink, #0f172a);
+}
+.print-option-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(104px, 1fr));
+  gap:8px;
+}
+.print-count-grid {
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:8px;
+}
+.print-option-btn {
+  min-height:44px;
+  padding:10px 12px;
+  border-radius:10px;
+  border:1.5px solid var(--jh-border, #cbd5e1);
+  background:#ffffff;
+  color:var(--jh-ink, #0f172a);
+  font-size:.95rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:background .15s ease, border-color .15s ease, color .15s ease;
+}
+.print-option-btn:hover {
+  border-color:var(--jh-brand, #0f766e);
+}
+.print-option-btn.is-selected {
+  background:var(--jh-brand, #0f766e);
+  border-color:var(--jh-brand, #0f766e);
+  color:#ffffff;
+}
+.print-set-status {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 14px;
+  border-radius:10px;
+  background:var(--jh-surface-soft, #f8fafc);
+  border:1px solid var(--jh-border, #e2e8f0);
+}
+.print-set-status strong {
+  display:block;
+  font-size:.96rem;
+  color:var(--jh-ink, #0f172a);
+}
+.print-set-status small {
+  display:block;
+  font-size:.84rem;
+  color:var(--jh-muted, #475569);
+  margin-top:2px;
+}
+.print-shuffle-btn {
+  min-height:44px;
+  padding:8px 14px;
+  margin:0;
+  width:auto;
+}
+.print-action-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+  gap:12px;
+}
+.print-action-btn {
+  min-height:48px;
+  padding:12px 16px;
+  font-size:1rem;
+  font-weight:700;
+  margin:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+.print-tip {
+  margin:0;
+  font-size:.86rem;
+  color:var(--jh-muted, #475569);
+  line-height:1.5;
+}
+.print-preview-tabs {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:12px 0;
+}
+.print-preview-stage {
+  background:#ffffff;
+  color:#000000;
+  border:1px solid #cbd5e1;
+  border-radius:10px;
+  padding:18px;
+  overflow-x:auto;
+}
+
+/* Dedicated A4 printable sheet container (hidden on screen, shown on print) */
+.print-sheet-root {
+  display:none;
+}
+
+/* Shared sheet typography (used both in on-screen preview and A4 print) */
+.print-sheet {
+  color:#000000;
+  background:#ffffff;
+  font-family:"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  font-size:11.5pt;
+  line-height:1.55;
+}
+.print-sheet-header {
+  border-bottom:2px solid #000000;
+  padding-bottom:8px;
+  margin-bottom:14px;
+}
+.print-sheet-title-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.print-sheet-header h1 {
+  margin:0;
+  font-size:15pt;
+  font-weight:800;
+  color:#000000;
+}
+.print-paper-code {
+  font-size:11pt;
+  font-weight:700;
+  color:#000000;
+}
+.print-meta-row,
+.print-student-row {
+  display:flex;
+  flex-wrap:wrap;
+  gap:16px;
+  margin-top:6px;
+  font-size:11pt;
+  color:#000000;
+}
+.print-student-row {
+  margin-top:8px;
+  padding-top:6px;
+  border-top:1px dashed #666666;
+}
+.print-question {
+  break-inside:avoid;
+  page-break-inside:avoid;
+  margin-bottom:14px;
+  padding-bottom:10px;
+  border-bottom:1px solid #d4d4d8;
+}
+.print-question:last-child {
+  border-bottom:none;
+}
+.print-question-head {
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  margin-bottom:4px;
+}
+.print-answer-blank {
+  font-weight:700;
+  letter-spacing:0;
+}
+.print-question-num {
+  font-weight:800;
+}
+.print-question-tag {
+  font-size:10.5pt;
+  color:#222222;
+}
+.print-passage {
+  margin:6px 0 8px;
+  padding:8px 10px;
+  border:1px solid #333333;
+  background:#ffffff;
+  color:#000000;
+  white-space:pre-line;
+  font-size:11pt;
+  line-height:1.55;
+}
+.print-table {
+  width:100%;
+  border-collapse:collapse;
+  margin:6px 0 8px;
+  font-size:11pt;
+}
+.print-table th,
+.print-table td {
+  border:1px solid #000000;
+  padding:4px 8px;
+  text-align:left;
+  color:#000000;
+  background:#ffffff;
+}
+.print-table th {
+  font-weight:700;
+}
+.print-question-stem {
+  margin:4px 0 6px;
+  font-weight:500;
+  color:#000000;
+}
+.print-choices {
+  list-style:none;
+  margin:0;
+  padding:0 0 0 18px;
+  display:grid;
+  grid-template-columns:1fr;
+  gap:4px;
+}
+.print-choices.is-compact {
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:4px 16px;
+}
+.print-choice {
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+}
+.print-choice-label {
+  font-weight:700;
+  flex-shrink:0;
+}
+.print-quick-key {
+  margin-bottom:14px;
+  break-inside:avoid;
+  page-break-inside:avoid;
+}
+.print-quick-key h2,
+.print-explanations h2 {
+  font-size:12.5pt;
+  margin:0 0 8px;
+  color:#000000;
+}
+.print-quick-table {
+  width:100%;
+  border-collapse:collapse;
+  margin-bottom:8px;
+  font-size:11pt;
+  table-layout:fixed;
+}
+.print-quick-table th,
+.print-quick-table td {
+  border:1px solid #000000;
+  padding:4px 6px;
+  text-align:center;
+  color:#000000;
+  background:#ffffff;
+}
+.print-quick-table .print-quick-label {
+  width:52px;
+  font-weight:700;
+}
+.print-answer-item {
+  break-inside:avoid;
+  page-break-inside:avoid;
+  margin-bottom:11px;
+  padding-bottom:9px;
+  border-bottom:1px solid #cccccc;
+}
+.print-answer-item:last-child {
+  border-bottom:none;
+}
+.print-answer-head {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:8px;
+  margin-bottom:4px;
+}
+.print-answer-badge {
+  font-weight:800;
+  color:#000000;
+}
+.print-answer-stem,
+.print-answer-explanation,
+.print-answer-meta {
+  margin:3px 0;
+  color:#000000;
+}
+.print-answer-meta {
+  font-size:10.5pt;
+  color:#222222;
+}
+.print-sheet-footer {
+  margin-top:14px;
+  padding-top:6px;
+  border-top:1px solid #000000;
+  display:flex;
+  justify-content:space-between;
+  font-size:10.5pt;
+  color:#000000;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background:#ffffff !important;
+    color:#000000 !important;
+    margin:0 !important;
+    padding:0 !important;
+    font-size:11.5pt !important;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  body.has-print-sheet nav.jhsee-hub-bar,
+  body.has-print-sheet #app,
+  body.has-print-sheet #official-listening-player,
+  body.has-print-sheet .toast,
+  body.is-printing-sheet nav.jhsee-hub-bar,
+  body.is-printing-sheet #app,
+  body.is-printing-sheet #official-listening-player,
+  body.is-printing-sheet .toast {
+    display:none !important;
+  }
+  body.has-print-sheet #print-sheet-root,
+  body.is-printing-sheet #print-sheet-root {
+    display:block !important;
+    background:#ffffff !important;
+    color:#000000 !important;
+  }
+  .print-sheet,
+  .print-sheet * {
+    color:#000000 !important;
+    background:#ffffff !important;
+    box-shadow:none !important;
+    text-shadow:none !important;
+  }
+  .print-question,
+  .print-answer-item,
+  .print-quick-key {
+    break-inside:avoid !important;
+    page-break-inside:avoid !important;
+  }
+}

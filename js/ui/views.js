@@ -37,6 +37,7 @@ export function renderLobby({ player, countdown, quest, wrongCount, subjectProgr
         <a class="today-study-review jh-card" href="#/revenge"><span aria-hidden="true">↻</span><strong>錯題複習</strong><small>${wrongCount} 題待複習・確認是否真正學會</small><b aria-hidden="true">↗</b></a>
       </nav>
     </section>
+    <a class="print-entry-card jh-card" href="#/print"><span aria-hidden="true">🖨️</span><div><strong>列印 A4 紙本考卷與詳解</strong><small>五科／單科隨機出題・考題卷（無答案）＋家長詳解卷</small></div><b aria-hidden="true">→</b></a>
     <details class="home-extra study-guide"><summary>讀書怎麼安排？看 4 步簡單做</summary>
       <ol class="study-steps">
         <li><strong>先找弱點與目標</strong><p>做一次歷屆題或模考，從<a href="#/analysis">作答分析</a>與<a href="#/placement">師大附中（男）升學落點</a>找出最需要加強的科目與題型，再決定本週重點。</p></li>
@@ -145,7 +146,7 @@ export function renderProfile({ player, aiUsage={count:0,limit:12}, cycleCount=0
   const used=Number(aiUsage.count??0),limit=Number(aiUsage.limit??12);
   return `<div class="app-shell"><header class="page-header"><a href="#/">←</a><div><span class="eyebrow">MORE</span><h1>更多學習工具</h1></div><span></span></header>
   <section class="profile-card jh-card"><span class="avatar">🧑‍🚀</span><h2>${escapeHtml(player.name)}</h2><strong>LV.${player.level}</strong><dl><div><dt>累積 EXP</dt><dd>${player.exp}</dd></div><div><dt>金幣</dt><dd>${player.coins}</dd></div><div><dt>總答題</dt><dd>${player.totalAnswered}</dd></div><div><dt>擊敗 Boss</dt><dd>${player.bossesDefeated}</dd></div></dl></section>
-  <nav class="more-links" aria-label="更多學習工具"><a class="jh-card" href="#/placement">🎯 升學落點（師大附中男） →</a><a class="jh-card" href="#/notes">📘 5A++ 重點筆記 →</a><a class="jh-card" href="#/analysis">📊 能力分析 →</a><a class="jh-card" href="#/world/math">🗺️ 單科闖關 →</a></nav>
+  <nav class="more-links" aria-label="更多學習工具"><a class="jh-card" href="#/print">🖨️ A4 紙本考卷與詳解列印 →</a><a class="jh-card" href="#/placement">🎯 升學落點（師大附中男） →</a><a class="jh-card" href="#/notes">📘 5A++ 重點筆記 →</a><a class="jh-card" href="#/analysis">📊 能力分析 →</a><a class="jh-card" href="#/world/math">🗺️ 單科闖關 →</a></nav>
   <details class="profile-advanced"><summary>進階設定、重新診斷與資料管理</summary>
   <section class="practice-panel"><span class="eyebrow">AI BUDGET</span><h2>今日 AI 題目額度</h2><p>已使用 ${used} / ${limit} 題。超過上限後會自動改用本地題庫，不會中斷練習。</p><label>每日 AI 題目上限<select id="ai-daily-limit">${[0,6,12,20,30,50].map(value=>`<option value="${value}" ${value===limit?'selected':''}>${value===0?'停用 AI':value+' 題'}</option>`).join('')}</select></label></section>
   <section class="practice-panel"><span class="eyebrow">BACKUP</span><h2>學習資料備份／還原</h2><p>重置或更換裝置前，建議先下載 JSON 備份。還原會覆蓋目前這台裝置的學習資料。</p><button class="secondary-button" data-action="export-backup">下載備份</button><button class="secondary-button" data-action="import-backup">選擇備份還原</button><input id="backup-file-input" type="file" accept="application/json,.json" hidden></section>
